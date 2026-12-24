@@ -1,0 +1,46 @@
+# Builds and tests the SwiftPM package on every pull request and on pushes to
+# the default branch. The job name "CI" is the required status check the
+# public-tool baseline expects (miyo-kouzou#70) — keep the name.
+#
+# The package lives in LinakControl/. The tests use mocked BLE peripherals and
+# need no desk; CoreBluetooth only needs a macOS runner to link.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: CI
+    runs-on: macos-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: LinakControl
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Show toolchain
+        run: swift --version
+
+      - name: Build
+        run: swift build
+
+      # The timing-threshold tests in Integration/PerformanceTests.swift are
+      # skipped: shared runners make them flaky, and perf tests never gate a
+      # required check. They still run locally with `make test`.
+      - name: Test
+        run: swift test --skip '(Latency|Throughput|Performance)Tests'
