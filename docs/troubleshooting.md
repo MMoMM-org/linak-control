@@ -66,7 +66,7 @@ The CLI installed somewhere your shell does not search.
 
 When a move (manual, auto, or preset recall) does not make the desk move, the app **stands down**: it stops sending commands and **disconnects from the desk** so you can operate the control box without the app interfering (it kept reconnecting and re-handshaking otherwise). It warns you three ways: the **menu bar icon turns into an orange warning triangle** (hover it for the cause), a banner appears in the popover, and a macOS notification is posted. It reacts instantly if the desk reports a fault on its status channel, and otherwise after ~2 seconds of no movement (a timing backstop).
 
-**To resume:** initialise / reset the desk on the control box, then either click **Reconnect** in the popover, or simply trigger any movement from the app — a move **auto-reconnects** first, then runs. (You can also disconnect manually any time via the bolt-slash button in the popover footer.)
+**To resume:** initialise / reset the desk on the control box, then either click **Reconnect** in the popover, or simply trigger any movement from the app — a move **auto-reconnects** first, then runs. (You can also disconnect manually any time via the bolt-slash button in the popover footer.) After a **Reconnect** the warning stays visible and the app keeps quiet on the desk's Bluetooth channel until you move the desk from the app, so you can still initialise it on the control box while connected.
 
 The message is specific to what the control box reports:
 

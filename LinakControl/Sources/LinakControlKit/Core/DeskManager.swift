@@ -258,10 +258,11 @@ extension DeskManager {
         state.heightMM = result.currentHeight
         state.connectionState = .connected
         state.deskName = config.pairedDeskName
-        // A fresh connection is a clean slate — clear any fault preserved across
-        // a stand-down so the warning does not linger after reconnecting.
-        state.needsReference = false
-        state.faultCode = nil
+        // needsReference / faultCode are intentionally preserved across a
+        // reconnect (issue #28): connecting does not re-reference the desk, and
+        // clearing the flag would re-enable the heartbeat, whose writes to
+        // 0x0031 abort the manual initialisation. They clear on the next move
+        // started from the app (`startMovement` / `executeGoToPreset`).
 
         // Use config offset if manually set; otherwise initialize from handshake
         // on first pair (or after config deletion). Persisted so it sticks.
