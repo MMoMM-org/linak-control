@@ -12,6 +12,13 @@
 | `./run.sh` | Kill running instance, build debug, launch app |
 | `./run.sh --clean` | Same but wipes config (first-run pairing mode) |
 
+## CI (GitHub Actions)
+
+- `ci.yml` — job `CI` (required check): `swift build` + `swift test` in `LinakControl/` on `macos-latest`; skips the timing tests in `PerformanceTests.swift` (`--skip '(Latency|Throughput|Performance)Tests'`) — perf tests never gate a check
+- `codeql.yml` — `Analyze (swift)` with `build-mode: manual` + `swift build`; autobuild fails because `Package.swift` is not at the repo root (#36). Unmanaged by mmomm-baseline for that reason
+- `pr-title.yml` — Conventional Commit title check (required)
+- Workflow changes can't be pushed from the Docker container (token lacks `workflows`) — push from the host
+
 ## Debug Logging
 
 - Debug builds write to `~/Library/Logs/LinakControl/debug.log`
