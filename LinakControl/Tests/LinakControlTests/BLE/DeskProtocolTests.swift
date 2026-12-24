@@ -214,17 +214,17 @@ final class ParseDeskOffsetTests: XCTestCase {
 final class ParseDeskStatusTests: XCTestCase {
 
     func testE16FaultPulse() {
-        // Captured: E16 on the control box -> [01 00 1e]
-        XCTAssertEqual(DeskProtocol.parseDeskStatus(makeData([0x01, 0x00, 0x1e])), .fault(code: 0x1e))
-    }
-
-    func testE26FaultPulse() {
-        // Captured: E26 on the control box -> [01 00 17]
+        // Captured on hardware 2026-12-10 (#27): panel showed E16 -> [01 00 17]
         XCTAssertEqual(DeskProtocol.parseDeskStatus(makeData([0x01, 0x00, 0x17])), .fault(code: 0x17))
     }
 
+    func testCode1eFaultPulse() {
+        // Decoded, panel code not yet confirmed on hardware (#27).
+        XCTAssertEqual(DeskProtocol.parseDeskStatus(makeData([0x01, 0x00, 0x1e])), .fault(code: 0x1e))
+    }
+
     func testInitialiseFaultPulse() {
-        // Captured: control box asking to Initialise -> [01 00 1d]
+        // Decoded, panel display not yet confirmed on hardware (#27).
         XCTAssertEqual(DeskProtocol.parseDeskStatus(makeData([0x01, 0x00, 0x1d])), .fault(code: 0x1d))
     }
 
@@ -245,9 +245,24 @@ final class ParseDeskStatusTests: XCTestCase {
         XCTAssertEqual(DeskProtocol.parseDeskStatus(makeData([0x01, 0x00])), .ok)
     }
 
-    func testDescribeFaultKnownCodes() {
-        XCTAssertTrue(DeskProtocol.describeFault(code: 0x1e).contains("E16"))
-        XCTAssertTrue(DeskProtocol.describeFault(code: 0x17).contains("E26"))
+    /// Issue #27: 0x17 is what the panel showed as E16.
+    func testCode17IsE16() {
+        XCTAssertTrue(DeskProtocol.describeFault(code: 0x17).contains("E16"))
+        XCTAssertTrue(DeskProtocol.faultSummary(code: 0x17).contains("E16"))
+        XCTAssertFalse(
+            DeskProtocol.faultSummary(code: 0x17).lowercased().contains("hardware fault"),
+            "E16 is a rejected move, not a hardware fault"
+        )
+    }
+
+    /// Codes never seen on hardware must not claim a panel code.
+    func testUnconfirmedCodesClaimNoPanelCode() {
+        for code: UInt8 in [0x1e, 0x1d] {
+            for text in [DeskProtocol.describeFault(code: code), DeskProtocol.faultSummary(code: code)] {
+                XCTAssertFalse(text.contains("E16"), "0x\(String(code, radix: 16)) must not claim E16: \(text)")
+                XCTAssertFalse(text.contains("E26"), "0x\(String(code, radix: 16)) must not claim E26: \(text)")
+            }
+        }
     }
 
     func testDescribeFaultUnknownCodeIncludesRawHex() {

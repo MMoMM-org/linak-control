@@ -73,18 +73,20 @@ public enum DeskProtocol {
 
     /// Human-readable description of a desk fault code from `parseDeskStatus`.
     ///
-    /// Known codes are mapped to their observed control-box display number and
-    /// LINAK meaning; unknown codes fall back to a generic message. The raw code
-    /// is always included so new codes can be identified from logs.
+    /// Only 0x17 is confirmed on hardware: it showed as E16 on the control
+    /// panel (2026-12-10, issue #27). 0x1e and 0x1d are decoded, but their
+    /// panel codes have not been observed, so they claim none. Unknown codes
+    /// fall back to a generic message. The raw code is always included so new
+    /// codes can be identified from logs.
     public static func describeFault(code: UInt8) -> String {
         let hex = String(format: "0x%02x", code)
         switch code {
         case 0x1d:
-            return "\(hex): the desk lost its position reference and must be re-initialised (the control box shows Initialise)"
+            return "\(hex): the desk lost its position reference and must be re-initialised (panel display not yet confirmed on hardware)"
         case 0x1e:
-            return "E16 (\(hex)): control box reports an illegal key combination — the desk needs a reset / re-reference"
+            return "\(hex): the control box reports a fault — the desk needs a reset / re-reference (panel code not yet confirmed on hardware)"
         case 0x17:
-            return "E26 (\(hex)): channel 4 missing — possible motor or cable fault in a desk leg"
+            return "E16 (\(hex)): the control box rejected the move — the desk needs a manual re-reference (not a hardware fault)"
         default:
             return "fault \(hex): the desk reported an unrecognised fault"
         }
@@ -94,8 +96,8 @@ public enum DeskProtocol {
     public static func faultSummary(code: UInt8?) -> String {
         switch code {
         case 0x1d: return "The desk needs to be re-initialised — hold DOWN until it reaches the bottom and resets."
-        case 0x1e: return "The desk needs a reset on the control box (E16)."
-        case 0x17: return "Possible hardware fault in a desk leg — check the cables (E26)."
+        case 0x1e: return "The desk needs a reset on the control box."
+        case 0x17: return "The control box rejected the move (E16) — re-reference the desk on the control box."
         default:   return "The desk stopped responding."
         }
     }

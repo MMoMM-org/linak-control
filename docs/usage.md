@@ -155,7 +155,7 @@ Two things to know before you parse it:
 | Field | Type | Always present | Meaning |
 |---|---|---|---|
 | `needs_reference` | bool | yes | A move stalled or the desk reported a fault. The app has disconnected so you can operate the control box. |
-| `fault_code` | int | **no** — only when the desk pushed one | Raw code behind `needs_reference`, e.g. `30` (`0x1e`) for **E16**, `23` (`0x17`) for **E26**. |
+| `fault_code` | int | **no** — only when the desk pushed one | Raw code behind `needs_reference`, e.g. `23` (`0x17`) for **E16**. `30` (`0x1e`) and `29` (`0x1d`) are decoded, but their panel codes are not yet confirmed. |
 
 When `needs_reference` is `true`, the desk needs a manual re-reference on the control box — see [Troubleshooting](troubleshooting.md). A script that drives the desk unattended should check it before issuing a move, since movement commands will not take effect until the desk is re-referenced:
 

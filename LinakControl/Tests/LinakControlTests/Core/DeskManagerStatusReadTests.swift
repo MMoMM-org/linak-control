@@ -89,7 +89,7 @@ final class DeskManagerStatusReadTests: XCTestCase {
 
     /// The point of #24: the desk never pushes, but answers when asked.
     func testSilentDeskYieldsFaultCodeWhenReadDirectly() async throws {
-        let setup = try await makeStatusReadSetup(statusReadResponse: Data([0x01, 0x00, 0x1e]))
+        let setup = try await makeStatusReadSetup(statusReadResponse: Data([0x01, 0x00, 0x17]))
         defer { setup.observerTask.cancel() }
 
         try await stallAMove(setup)
@@ -102,7 +102,7 @@ final class DeskManagerStatusReadTests: XCTestCase {
 
         let code = await setup.manager.currentState.faultCode
         XCTAssertEqual(
-            code, 0x1e,
+            code, 0x17,
             "The code must be recorded on state so the popover and deskctl status show it too"
         )
     }
@@ -138,19 +138,19 @@ final class DeskManagerStatusReadTests: XCTestCase {
     /// A code the desk pushed must win without a read round-trip being needed —
     /// the fast path from #4 stays untouched.
     func testPushedFaultStillTakesPrecedence() async throws {
-        let setup = try await makeStatusReadSetup(statusReadResponse: Data([0x01, 0x00, 0x17]))
+        let setup = try await makeStatusReadSetup(statusReadResponse: Data([0x01, 0x00, 0x1e]))
         defer { setup.observerTask.cancel() }
 
         try await setup.manager.moveUp(mode: .manual)
         try await Task.sleep(for: .milliseconds(50))
 
         // Desk pushes E16 on its own before any stall.
-        setup.statusCont.yield(Data([0x01, 0x00, 0x1e]))
-        await waitFor { await setup.manager.currentState.faultCode == 0x1e }
+        setup.statusCont.yield(Data([0x01, 0x00, 0x17]))
+        await waitFor { await setup.manager.currentState.faultCode == 0x17 }
         await advanceUntil(setup.clock) { setup.poster.needsReferenceCount >= 1 }
 
         let code = await setup.manager.currentState.faultCode
-        XCTAssertEqual(code, 0x1e, "The pushed code must not be overwritten by the read (which returns E26 here)")
+        XCTAssertEqual(code, 0x17, "The pushed code must not be overwritten by the read (which returns 0x1e here)")
         XCTAssertTrue(setup.poster.lastNeedsReferenceBody?.contains("E16") ?? false)
     }
 }

@@ -9,7 +9,7 @@
 - [domain.md](domain.md) — business rules, data models [updated: 2026-04-01]
 - [decisions.md](decisions.md) — architecture choices [updated: 2026-04-01]
 - [context.md](context.md) — current focus [updated: 2026-04-08]
-- [troubleshooting.md](troubleshooting.md) — known issues [updated: 2026-08-31]
+- [troubleshooting.md](troubleshooting.md) — known issues [updated: 2026-12-24]
 
 ## Archive
 <!-- Archived entries live in archive/YYYY-MM/. Not loaded at session start. -->
