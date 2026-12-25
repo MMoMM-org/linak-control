@@ -1,9 +1,21 @@
-# Builds and tests the SwiftPM package on every pull request and on pushes to
-# the default branch. The job name "CI" is the required status check the
-# public-tool baseline expects (miyo-kouzou#70) — keep the name.
+# Builds, tests and CodeQL-scans the SwiftPM package in ONE macOS job, so a
+# pull request needs a single macOS runner. Hosted macOS arm64 runners are
+# scarce: with a separate CodeQL job, one of the two often never got a runner
+# and was cancelled after 15 minutes.
 #
-# The package lives in LinakControl/. The tests use mocked BLE peripherals and
-# need no desk; CoreBluetooth only needs a macOS runner to link.
+# The job name "CI" is the required status check the public-tool baseline
+# expects (miyo-kouzou#70) — keep the name. CodeQL is not a required check:
+# its steps may fail (continue-on-error) without failing CI. That covers pull
+# requests whose token cannot upload results (forks, possibly Dependabot).
+# Its findings still surface as the "CodeQL" check run and in the Security tab.
+#
+# CodeQL needs build mode "manual": the package lives in LinakControl/, not at
+# the repository root, so autobuild finds nothing to compile (#36). The build
+# in scripts/test.sh runs under the CodeQL tracer and is what gets extracted.
+#
+# CodeQL default setup must stay off — GitHub rejects the results of an
+# advanced workflow while default setup is on. This repo keeps codeql.yml out
+# of mmomm-baseline (managed: false) because there is no separate file.
 
 name: CI
 
@@ -11,36 +23,48 @@ on:
   pull_request:
   push:
     branches: ["main"]
+  schedule:
+    - cron: "25 7 * * 4"
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   ci:
     name: CI
     runs-on: macos-latest
-    timeout-minutes: 30
-    defaults:
-      run:
-        working-directory: LinakControl
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      security-events: write
+      packages: read
+      actions: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Show toolchain
-        run: swift --version
+      - name: Initialize CodeQL
+        id: codeql-init
+        continue-on-error: true
+        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: swift
+          build-mode: manual
 
-      - name: Build
-        run: swift build
+      # Same script as on the host: perf timing tests are skipped, so they
+      # never gate the check.
+      - name: Build and test
+        run: scripts/test.sh
 
-      # The timing-threshold tests in Integration/PerformanceTests.swift are
-      # skipped: shared runners make them flaky, and perf tests never gate a
-      # required check. They still run locally with `make test`.
-      - name: Test
-        run: swift test --skip '(Latency|Throughput|Performance)Tests'
+      - name: Perform CodeQL Analysis
+        if: steps.codeql-init.outcome == 'success'
+        continue-on-error: true
+        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          category: "/language:swift"
