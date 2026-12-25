@@ -8,7 +8,9 @@ import AppKit
 
 // MARK: - Protocol
 
-/// Manages global keyboard shortcuts for desk control.
+/// Manages global keyboard shortcuts for desk control. Main-actor isolated:
+/// the NSEvent monitor lives on the main thread.
+@MainActor
 public protocol HotkeyManaging {
     func enable()
     func disable()
