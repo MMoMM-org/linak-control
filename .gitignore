@@ -22,3 +22,6 @@ LinakControl/.build/
 /claude-docker/
 /claude-docker-home/
 /begin-code.sh
+
+# Host test runs (scripts/test.sh) — read by the Docker Claude session
+/_logs/
