@@ -9,6 +9,7 @@
 | `make xcode-build` | Build .app bundle (release) |
 | `make build` | Build CLI binary via SPM |
 | `make test` | Run 385 tests via SPM |
+| `scripts/test.sh` | macOS only: build + test (perf tests skipped, `--perf` to include, `--filter <regex>`), log to `_logs/test.log` |
 | `./run.sh` | Kill running instance, build debug, launch app |
 | `./run.sh --clean` | Same but wipes config (first-run pairing mode) |
 
@@ -17,6 +18,7 @@
 - `ci.yml` — job `CI` (required check): `swift build` + `swift test` in `LinakControl/` on `macos-latest`; skips the timing tests in `PerformanceTests.swift` (`--skip '(Latency|Throughput|Performance)Tests'`) — perf tests never gate a check
 - `codeql.yml` — `Analyze (swift)` with `build-mode: manual` + `swift build`; autobuild fails because `Package.swift` is not at the repo root (#36). Unmanaged by mmomm-baseline for that reason
 - `pr-title.yml` — Conventional Commit title check (required)
+- Docker container has no Swift toolchain: ask the user to run `scripts/test.sh` on the host, then read `_logs/test.log` (check its `commit:` line matches HEAD and `RESULT:` line)
 - Workflow changes can't be pushed from the Docker container (token lacks `workflows`) — push from the host
 
 ## Debug Logging

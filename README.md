@@ -85,6 +85,8 @@ make install            # Install deskctl to /usr/local/bin
 make clean              # Remove build artifacts
 ```
 
+`scripts/test.sh` builds and tests like `make test`, skips the timing tests in `PerformanceTests.swift` (add `--perf` to run them), and writes the full output with branch, commit and result to `_logs/test.log`. It exists for a Claude Code session running in Docker, which has no Swift toolchain and reads that file. `--filter <regex>` runs a subset.
+
 The `.app` bundle is built via Xcode (xcodegen generates the project from `project.yml`). A proper bundle is required for CoreBluetooth entitlements, `Info.plist` embedding, and `SMAppService` login item support.
 
 ## Architecture
