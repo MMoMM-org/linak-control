@@ -343,6 +343,42 @@ final class DeskManagerHeartbeatTests: XCTestCase {
         await manager.disconnect()
     }
 
+    /// Issue #28: the Reconnect button is offered exactly in the needs-reference
+    /// state. A successful reconnect must not bring the heartbeat back — the
+    /// last user action is recent, so only the `needsReference` guard keeps
+    /// 0x0031 free for the manual re-reference.
+    func testHeartbeatStaysSilentAfterReconnectWhileDeskNeedsReference() async throws {
+        let clock = TestClock()
+        let mock = MockBLEController()
+        let manager = try await makeConnectedManager(mock: mock, clock: clock)
+
+        try await manager.moveUp(mode: .manual)
+        try await Task.sleep(for: .milliseconds(50))
+        clock.advance(by: .milliseconds(2100))
+        await waitFor { await manager.currentState.needsReference }
+
+        await manager.standDown()
+        configureHappyPath(mock)
+        try await manager.connect(peripheralId: pairedDeskUUID)
+        let reconnected = await manager.currentState.connectionState
+        XCTAssertEqual(reconnected, .connected, "Precondition: the reconnect must succeed")
+
+        mock.writtenData.removeAll()
+        try await Task.sleep(for: .milliseconds(50))
+
+        for _ in 0..<3 {
+            clock.advance(by: .seconds(1))
+            try await Task.sleep(for: .milliseconds(50))
+        }
+
+        XCTAssertEqual(
+            heartbeatWrites(in: mock), 0,
+            "Heartbeat must stay silent after a reconnect while the desk needs a re-reference"
+        )
+
+        await manager.disconnect()
+    }
+
     /// The suppression must not be permanent — otherwise the desk would sleep.
     /// The next move from the app clears `needsReference`, and once that move
     /// ends the keep-alive resumes.

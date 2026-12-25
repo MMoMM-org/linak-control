@@ -63,7 +63,11 @@ final class DeskManagerStandDownTests: XCTestCase {
         XCTAssertFalse(state.isMoving)
     }
 
-    func testConnectClearsPreservedFault() async throws {
+    /// Issue #28: reconnecting does not re-reference the desk. Clearing the
+    /// fault on connect would re-enable the heartbeat, whose writes to 0x0031
+    /// abort the manual initialisation on the control box. The fault clears
+    /// on the next move started from the app instead.
+    func testConnectPreservesFault() async throws {
         let setup = try await makeStandDownSetup()
         setup.statusCont.yield(Data([0x01, 0x00, 0x1e]))
         await waitFor { await setup.manager.currentState.needsReference }
@@ -74,7 +78,23 @@ final class DeskManagerStandDownTests: XCTestCase {
 
         let state = await setup.manager.currentState
         XCTAssertEqual(state.connectionState, .connected)
-        XCTAssertFalse(state.needsReference, "A fresh connection clears the fault")
+        XCTAssertTrue(state.needsReference, "A reconnect must not clear the fault")
+        XCTAssertEqual(state.faultCode, 0x1e, "A reconnect must not clear the fault code")
+    }
+
+    func testMoveAfterReconnectClearsFault() async throws {
+        let setup = try await makeStandDownSetup()
+        setup.statusCont.yield(Data([0x01, 0x00, 0x1e]))
+        await waitFor { await setup.manager.currentState.needsReference }
+        await setup.manager.standDown()
+
+        rearmHandshake(setup.mock)
+        try await setup.manager.connect(peripheralId: standDownPairedUUID)
+        try await setup.manager.moveUp(mode: .manual)
+        try await setup.manager.stop()
+
+        let state = await setup.manager.currentState
+        XCTAssertFalse(state.needsReference, "A move from the app clears the fault")
         XCTAssertNil(state.faultCode)
     }
 
