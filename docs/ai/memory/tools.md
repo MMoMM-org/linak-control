@@ -15,8 +15,7 @@
 
 ## CI (GitHub Actions)
 
-- `ci.yml` — job `CI` (required check): `swift build` + `swift test` in `LinakControl/` on `macos-latest`; skips the timing tests in `PerformanceTests.swift` (`--skip '(Latency|Throughput|Performance)Tests'`) — perf tests never gate a check
-- `codeql.yml` — `Analyze (swift)` with `build-mode: manual` + `swift build`; autobuild fails because `Package.swift` is not at the repo root (#36). Unmanaged by mmomm-baseline for that reason
+- `ci.yml` — ONE macOS job `CI` (required check): CodeQL init (`build-mode: manual`) → `scripts/test.sh` (build + tests under the tracer, perf timing tests skipped) → CodeQL analyze. Runs on PRs, push to main, weekly. CodeQL steps are `continue-on-error` (not required; fork/Dependabot tokens may not upload). Single job because hosted macOS arm64 runners are scarce — with a separate CodeQL job one of the two regularly got no runner and was cancelled after 15 min. No `codeql.yml` any more (manual build needed: `Package.swift` is not at the repo root, #36), so mmomm-baseline keeps it unmanaged
 - `pr-title.yml` — Conventional Commit title check (required)
 - Docker container has no Swift toolchain: ask the user to run `scripts/test.sh` on the host, then read `_logs/test.log` (check its `commit:` line matches HEAD and `RESULT:` line)
 - Workflow changes can't be pushed from the Docker container (token lacks `workflows`) — push from the host
