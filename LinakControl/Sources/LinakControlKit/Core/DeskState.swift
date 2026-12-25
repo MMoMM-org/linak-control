@@ -46,13 +46,13 @@ public struct DeskState {
 
     /// Set when a movement was commanded but the desk stopped responding —
     /// either the timing watchdog saw no height change, or the desk pushed a
-    /// fault on its status characteristic (E16/E26). Cleared optimistically on
+    /// fault on its status characteristic (e.g. E16). Cleared optimistically on
     /// each new move attempt.
     public var needsReference: Bool
 
     /// Raw fault code from the desk status characteristic (99fa0003) when
     /// `needsReference` was raised by a decoded fault, else nil (e.g. a
-    /// timing-only stall carries no code). Observed: 0x1e→E16, 0x17→E26.
+    /// timing-only stall carries no code). Confirmed on hardware: 0x17→E16 (#27).
     public var faultCode: UInt8?
 
     /// Desk base offset in mm. Added to raw heights for display.

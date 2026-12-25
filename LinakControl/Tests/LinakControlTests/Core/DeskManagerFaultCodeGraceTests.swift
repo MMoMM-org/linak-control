@@ -88,8 +88,8 @@ final class DeskManagerFaultCodeGraceTests: XCTestCase {
         XCTAssertNil(atStall, "Precondition: the stall itself carries no fault code")
 
         // Only now does the control box get around to saying why.
-        setup.statusCont.yield(Data([0x01, 0x00, 0x1e]))
-        await waitFor { await setup.manager.currentState.faultCode == 0x1e }
+        setup.statusCont.yield(Data([0x01, 0x00, 0x17]))
+        await waitFor { await setup.manager.currentState.faultCode == 0x17 }
 
         await advanceUntil(setup.clock) { setup.poster.needsReferenceCount >= 1 }
 

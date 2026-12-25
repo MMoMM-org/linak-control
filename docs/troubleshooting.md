@@ -62,7 +62,7 @@ The CLI installed somewhere your shell does not search.
 - Default location: `/usr/local/bin/deskctl`. Confirm it is in your `$PATH`.
 - If you used a custom `INSTALL_BIN` with `make install`, add that directory to `$PATH` in your shell profile.
 
-**Desk stops mid-move and the popover shows a warning (control box shows E16 or E26)**
+**Desk stops mid-move and the popover shows a warning (control box shows E16)**
 
 When a move (manual, auto, or preset recall) does not make the desk move, the app **stands down**: it stops sending commands and **disconnects from the desk** so you can operate the control box without the app interfering (it kept reconnecting and re-handshaking otherwise). It warns you three ways: the **menu bar icon turns into an orange warning triangle** (hover it for the cause), a banner appears in the popover, and a macOS notification is posted. It reacts instantly if the desk reports a fault on its status channel, and otherwise after ~2 seconds of no movement (a timing backstop).
 
@@ -70,9 +70,10 @@ When a move (manual, auto, or preset recall) does not make the desk move, the ap
 
 The message is specific to what the control box reports:
 
-- **Initialise / re-initialisation required.** The desk lost its position reference and asks to be re-initialised. Hold the **down** button until the desk reaches its lowest position and resets (follow your LINAK control box's initialisation procedure). Movement from the app then works normally — the warning clears on your next move.
-- **E16 — "needs a reset on the control box".** The control box read the Bluetooth move commands as an illegal key combination and stopped. This is not a hardware fault. Re-reference the desk manually as above. 
-- **E26 — "possible hardware fault in a desk leg (check the cables)".** The control box reports channel 4 (a leg motor) as missing. If this recurs, check the motor cable connections to the legs; a persistent E26 points at a cable or motor, not the app.
+- **E16 — "the control box rejected the move".** The desk reports status code `0x17` and the control panel shows **E16**. The control box refused the Bluetooth move command and stopped. This is not a hardware fault. Re-reference the desk manually: hold the **down** button until the desk reaches its lowest position and resets (follow your LINAK control box's initialisation procedure). Movement from the app then works normally — the warning clears on your next move.
+- **Re-initialisation required** (status code `0x1d`). The desk lost its position reference and asks to be re-initialised. Use the same procedure as above.
+- **Reset needed on the control box** (status code `0x1e`). Re-reference the desk as above.
+- What the control panel shows for `0x1d` and `0x1e` has not been confirmed on hardware yet. If you see one of them, please report the panel reading together with the `[status]` log line.
 - Reaching the desk's **physical end-stop** does *not* raise this warning. The app only claims a fault when the desk never moved at all under a move command; a desk that moved and then stopped is treated as having arrived. (An **auto** move targets the end-stop by design, so this is the normal way one finishes.)
 
 The exact bytes the desk reports are recorded in the log under `[status]` (see [Where to look for logs](#where-to-look-for-logs)); include them if you report a movement fault.

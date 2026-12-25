@@ -326,7 +326,7 @@ extension DeskManager {
     }
 
     /// Decodes a status packet from characteristic 99fa0003. The raw bytes are
-    /// always logged; a decoded fault (E16/E26 and friends) stops any active
+    /// always logged; a decoded fault (E16 and friends) stops any active
     /// movement and raises `needsReference` with the code. The desk clears the
     /// pulse to empty shortly after, so `.ok` is intentionally not acted on —
     /// `needsReference` is cleared optimistically on the next move attempt.

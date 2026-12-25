@@ -1,6 +1,6 @@
 // DeskManagerStatusFaultTests.swift
 // LinakControlTests — Verifies the desk status characteristic (99fa0003) fast
-// path: a pushed fault pulse (E16/E26) stops movement and raises a decoded
+// path: a pushed fault pulse (e.g. E16) stops movement and raises a decoded
 // needsReference + faultCode immediately, without waiting for the stall timeout.
 
 import XCTest
@@ -57,28 +57,28 @@ final class DeskManagerStatusFaultTests: XCTestCase {
         try await Task.sleep(for: .milliseconds(50))
 
         // Desk pushes the E16 fault pulse.
-        setup.statusCont.yield(Data([0x01, 0x00, 0x1e]))
+        setup.statusCont.yield(Data([0x01, 0x00, 0x17]))
         await waitFor { await setup.manager.currentState.needsReference }
 
         let state = await setup.manager.currentState
         XCTAssertTrue(state.needsReference, "Fault pulse must raise needsReference")
-        XCTAssertEqual(state.faultCode, 0x1e, "Fault code must be recorded")
+        XCTAssertEqual(state.faultCode, 0x17, "Fault code must be recorded")
         XCTAssertFalse(state.isMoving, "Fault must stop movement")
         XCTAssertGreaterThanOrEqual(stopCount(setup.mock), 2, "Fault must send stop twice")
     }
 
-    func testE26FaultPulseSetsCode() async throws {
+    func testUnconfirmedCode1eFaultPulseSetsCode() async throws {
         let setup = try await makeFaultTestSetup()
 
         try await setup.manager.moveUp(mode: .manual)
         try await Task.sleep(for: .milliseconds(50))
 
-        setup.statusCont.yield(Data([0x01, 0x00, 0x17]))
-        await waitFor { await setup.manager.currentState.faultCode == 0x17 }
+        setup.statusCont.yield(Data([0x01, 0x00, 0x1e]))
+        await waitFor { await setup.manager.currentState.faultCode == 0x1e }
 
         let state = await setup.manager.currentState
         XCTAssertTrue(state.needsReference)
-        XCTAssertEqual(state.faultCode, 0x17)
+        XCTAssertEqual(state.faultCode, 0x1e)
     }
 
     func testOkStatusDoesNotSetNeedsReference() async throws {
@@ -127,7 +127,7 @@ final class DeskManagerStatusFaultTests: XCTestCase {
 
         try await setup.manager.moveUp(mode: .manual)
         try await Task.sleep(for: .milliseconds(50))
-        setup.statusCont.yield(Data([0x01, 0x00, 0x1e]))
+        setup.statusCont.yield(Data([0x01, 0x00, 0x17]))
         await waitFor { poster.needsReferenceCount >= 1 }
 
         XCTAssertEqual(poster.needsReferenceCount, 1)

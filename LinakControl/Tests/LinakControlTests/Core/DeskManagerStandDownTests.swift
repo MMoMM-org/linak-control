@@ -51,7 +51,7 @@ final class DeskManagerStandDownTests: XCTestCase {
     func testStandDownDisconnectsButPreservesFault() async throws {
         let setup = try await makeStandDownSetup()
 
-        setup.statusCont.yield(Data([0x01, 0x00, 0x1e])) // E16
+        setup.statusCont.yield(Data([0x01, 0x00, 0x1e])) // fault pulse
         await waitFor { await setup.manager.currentState.needsReference }
 
         await setup.manager.standDown()

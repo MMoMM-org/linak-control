@@ -107,7 +107,7 @@ extension DeskManager {
     /// Executes the control loop: writes target every 100ms until arrival,
     /// stall, or the 30s timeout. The stall watchdog stops early (2s of no
     /// height change) and raises `needsReference`, so a blocked module — e.g.
-    /// E16/E26 during a recall — is no longer hammered for the full timeout.
+    /// E16 during a recall — is no longer hammered for the full timeout.
     private func runPresetLoop(
         targetMM: Int,
         targetData: Data,

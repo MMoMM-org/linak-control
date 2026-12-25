@@ -65,7 +65,7 @@ private struct ConnectedContent: View {
 
 /// Compact warning shown when a movement stalled — the desk stopped responding.
 /// The message is specific to the decoded fault code when the desk pushed one
-/// (E16 = needs reset, E26 = possible leg/cable fault), else generic.
+/// (e.g. 0x17 = E16, re-reference needed), else generic.
 private struct NeedsReferenceBanner: View {
     let message: String
 
