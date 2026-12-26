@@ -8,7 +8,7 @@
 | `make xcode-build-debug` | Build .app bundle (debug) via xcodegen + xcodebuild |
 | `make xcode-build` | Build .app bundle (release) |
 | `make build` | Build CLI binary via SPM |
-| `make test` | Run 385 tests via SPM |
+| `make test` | Run the full test suite via SPM (incl. perf tests) |
 | `scripts/test.sh` | macOS only: build + test (perf tests skipped, `--perf` to include, `--filter <regex>`), log to `_logs/test.log` |
 | `./run.sh` | Kill running instance, build debug, launch app |
 | `./run.sh --clean` | Same but wipes config (first-run pairing mode) |

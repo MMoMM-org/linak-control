@@ -80,7 +80,7 @@ make help               # Show all targets
 make xcode-build-debug  # Build .app bundle (debug)
 make xcode-build        # Build .app bundle (release)
 make build              # Build CLI binary via SPM
-make test               # Run test suite (385 tests)
+make test               # Run test suite
 make install            # Install deskctl to /usr/local/bin
 make clean              # Remove build artifacts
 ```
@@ -104,7 +104,7 @@ LinakControl/
       Util/                 # HeightConverter, FileLog, TimedStreamBuffer, Clock
     deskctl/                # CLI tool (swift-argument-parser)
   Tests/
-    LinakControlTests/      # 385 tests across BLE, Core, UI, IPC, Integration
+    LinakControlTests/      # XCTest suite across BLE, Core, UI, IPC, Integration
 ```
 
 **Key design decisions:**
