@@ -1,7 +1,9 @@
 // BLEController.swift
 // LinakControlKit — CoreBluetooth implementation of BLEControllerProtocol.
 
-import CoreBluetooth
+// CoreBluetooth has no Sendable annotations yet. CBUUID values are immutable
+// and every CB object here is only touched on `bleQueue`.
+@preconcurrency import CoreBluetooth
 import Foundation
 
 // MARK: - BLEController
@@ -79,7 +81,11 @@ public final class BLEController: NSObject, BLEControllerProtocol, @unchecked Se
                 continuation.finish()
                 return
             }
-            bleQueue.async {
+            bleQueue.async { [weak self] in
+                guard let self else {
+                    continuation.finish()
+                    return
+                }
                 self.scanContinuation?.finish()
                 self.scanContinuation = continuation
                 FileLog.debug("centralManager.scanForPeripherals starting", category: "ble")

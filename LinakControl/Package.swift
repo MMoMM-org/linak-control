@@ -27,7 +27,9 @@ let package = Package(
         .executableTarget(
             name: "LinakControl",
             dependencies: ["LinakControlKit"],
-            path: "Sources/App"
+            path: "Sources/App",
+            // Embedded by the Xcode build (project.yml), not by SwiftPM.
+            exclude: ["Info.plist"]
         ),
         // CLI tool
         .executableTarget(

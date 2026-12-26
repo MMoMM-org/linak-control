@@ -31,6 +31,7 @@ final class MockHotkeyManager: HotkeyManaging {
 
 // MARK: - MockHotkeyManager Protocol Tests
 
+@MainActor
 final class MockHotkeyManagerTests: XCTestCase {
 
     func testEnableSetIsEnabledTrue() {
@@ -161,10 +162,8 @@ final class HotkeyManagerEnableDisableTests: XCTestCase {
 final class HotkeyManagerConfigIntegrationTests: XCTestCase {
 
     func testMoveUpUsesAutoRunUpModeFromConfig() async throws {
-        let bleController = MockBLEController()
         let config = AppConfig(autoRunUp: .auto, autoRunDown: .manual)
         let store = makeTempConfigStore(config: config)
-        let deskManager = DeskManager(bleController: bleController, configStore: store)
 
         // Verify that configStore.load() returns the expected run mode
         // (HotkeyManager reads this on each key press)
@@ -173,10 +172,8 @@ final class HotkeyManagerConfigIntegrationTests: XCTestCase {
     }
 
     func testMoveDownUsesAutoRunDownModeFromConfig() async throws {
-        let bleController = MockBLEController()
         let config = AppConfig(autoRunUp: .manual, autoRunDown: .auto)
         let store = makeTempConfigStore(config: config)
-        let deskManager = DeskManager(bleController: bleController, configStore: store)
 
         let loaded = try store.load()
         XCTAssertEqual(loaded.autoRunDown, .auto)
